@@ -1,0 +1,32 @@
+//@version=5
+indicator("No Wick Candles Indicator", overlay=true)
+
+// Input parameters
+wickThreshold = input.float(5.0, "Wick Threshold (%)", minval=0.0, maxval=100.0, step=0.1, tooltip="Maximum percentage of total candle size that the wick can be to be considered 'no wick'")
+
+// Calculate candle properties
+bodySize = math.abs(close - open)
+totalSize = high - low
+
+// Calculate wick sizes
+upperWick = high - math.max(open, close)
+lowerWick = math.min(open, close) - low
+
+// Determine if candle is bullish or bearish
+isBullish = close > open
+isBearish = close < open
+
+// Calculate wick percentages
+lowerWickPercent = totalSize > 0 ? (lowerWick / totalSize) * 100 : 0
+upperWickPercent = totalSize > 0 ? (upperWick / totalSize) * 100 : 0
+
+// Identify no wick conditions
+noLowerWick = lowerWickPercent <= wickThreshold
+noUpperWick = upperWickPercent <= wickThreshold
+
+// Plot arrows (single-line for compatibility)
+plotshape(isBullish and noLowerWick, title="Bullish No Lower Wick", location=location.belowbar, color=color.green, style=shape.triangleup, size=size.small)
+
+plotshape(isBearish and noUpperWick, title="Bearish No Upper Wick", location=location.abovebar, color=color.red, style=shape.triangledown, size=size.small)
+
+// Debug label removed for compatibility

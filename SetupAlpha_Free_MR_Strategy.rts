@@ -1,0 +1,42 @@
+Import:
+	DataSource:	Norgate
+	IncludeList: 	.S&P 500 Current & Past
+	IncludeList:	SPY
+	SaveAs:	symbol1.rtd
+
+Settings:
+	DataFile:	symbol1.rtd
+	StartDate:	Earliest
+	EndDate:	Latest
+	BarSize:	Daily
+	AccountSize:	100000
+
+Parameters:
+	pos:	10
+
+	
+Data:
+	Buy:	c>avg(c,200) and rsi(2)<20 and Extern($spy,ROC(c,2)<0) and InSPX
+
+
+Strategy: MeanReversion
+	EntrySetup:	Buy
+	side:	Long
+	Quantity:	100 / pos
+	QtyType:	Percent
+	MaxPositions:	pos - S.Positions
+	SetupScore:	ROC(c,200)
+	ExitRule:	rsi(2)>70
+	Commission:	max(1, 0.005 * Shares)
+	Slippage:	0.0005*FillPrice
+
+	
+
+
+Benchmark: Benchmark SPY
+	Side:	Long
+	EntrySetup:	Symbol = $SPY
+	ExitRule:	1
+	QtyType:	Value
+	EntryTime:	ThisClose
+	ExitTime:	ThisClose
